@@ -1,3 +1,5 @@
+import json
+
 def convert_to_json(data):
     result = {}
 
@@ -22,22 +24,28 @@ def convert_json_array(data):
 
 def convert_json_object(data):
     result = {}
+    if isinstance(data, str):
+        data = json.loads(data)
+
     if data == "":
         return {}
-    elif isinstance(data["json.member_tree"], list):
-        for member in data["json.member_tree"]:
-            key = member["json.key"]
+    elif 'json.member_tree' in data:
+        if isinstance(data["json.member_tree"], list):
+            for member in data["json.member_tree"]:
+                key = member["json.key"]
 
-            if "json.path_with_value" in member:
-                result[key] = get_member_tree_value(member)
-            else:
-                result[key] = convert_to_json(member)
-    else:
-        key = data["json.member_tree"]["json.key"]
-        if "json.path_with_value" in data["json.member_tree"]:
-            result[key] = get_member_tree_value(data["json.member_tree"])
+                if "json.path_with_value" in member:
+                    result[key] = get_member_tree_value(member)
+                else:
+                    result[key] = convert_to_json(member)
         else:
-            result[key] = convert_to_json(data["json.member_tree"])
+            key = data["json.member_tree"]["json.key"]
+            if "json.path_with_value" in data["json.member_tree"]:
+                result[key] = get_member_tree_value(data["json.member_tree"])
+            else:
+                result[key] = convert_to_json(data["json.member_tree"])
+    else:
+        result = data
 
     return result
 
