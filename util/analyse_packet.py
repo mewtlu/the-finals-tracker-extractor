@@ -18,13 +18,13 @@ def is_whitelisted_response(key):
 
 def handle_embark_response(layers):
     traceid = get_http_header(layers["http"], config["header_trace_id"])
-    key = get_request_key(layers["http"]["http.response_for.uri"])
+    key = get_request_key(layers["http"]["http.request.full_uri"])
     print_debug("Response", traceid, key)
 
     if is_whitelisted_response(key):
         print_debug("Whitelisted")
 
-        print("RESPONSE:", get_path(layers["http"]["http.response_for.uri"]))
+        print("RESPONSE:", get_path(layers["http"]["http.request.full_uri"]))
         if layers["http"]["http.content_type"] == "application/json":
             write_player_stats_to_file(
                 key,
